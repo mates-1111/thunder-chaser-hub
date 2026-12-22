@@ -7,9 +7,9 @@
   },
   "mcp": {
     "server": {
-      "name": "bourkar-cz-mcp",
+      "name": "storm-buddy",
       "version": "0.1.0",
-      "title": "Bouřkář CZ MCP"
+      "title": "Storm Buddy"
     },
     "tools": [
       {

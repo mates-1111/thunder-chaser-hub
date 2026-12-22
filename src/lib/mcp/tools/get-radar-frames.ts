@@ -63,7 +63,7 @@ export default defineTool({
             : payload;
       return {
         content: [{ type: "text", text: JSON.stringify(filtered) }],
-        structuredContent: { data: filtered } as Record<string, unknown>,
+        structuredContent: { data: filtered },
       };
     } catch (err) {
       return {

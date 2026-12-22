@@ -11,6 +11,8 @@ import { PushDialog } from "@/components/PushDialog";
 import { useAlerts } from "@/hooks/useAlerts";
 import { fetchRadar, type RadarData } from "@/lib/radar";
 import { shouldPromptForPush } from "@/lib/push";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 const OG_IMAGE =
   "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/012fa587-d378-4769-a378-5122aa072c09/id-preview-4de7d202--f76a542d-a0dc-47c7-88b8-40699a2ad3f0.lovable.app-1782641686620.png";
@@ -82,6 +84,30 @@ function HomePage() {
 
   const frames = radar ? [...radar.past, ...radar.nowcast] : [];
   const currentFrame = frames[idx] ?? null;
+
+  useWebMCP({
+    name: "read_radar_view",
+    description: "Read the selected radar frame and timeline availability without changing the map or playback.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    execute: () => runWebMCPTool("read_radar_view", () => {
+      if (!radar) return "Radar data is not available yet.";
+      if (!currentFrame) return "No radar frame is currently shown.";
+      return `Selected frame ${currentFrame.ref}; ${idx >= radar.past.length ? "nowcast" : "past measurement"}. Timeline: ${radar.past.length} past and ${radar.nowcast.length} nowcast frames.`;
+    }),
+  });
+
+  useWebMCP({
+    name: "open_local_weather",
+    description: "Open the existing local weather form. The person must enter and submit their report; this tool does not send anything.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: false },
+    execute: () => runWebMCPTool("open_local_weather", () => {
+      if (pushOpen) throw new Error("Close the notification dialog before opening local weather.");
+      setWeatherOpen(true);
+      return "Local weather form opened; awaiting the person's input.";
+    }),
+  });
 
   return (
     <main className="relative h-screen w-screen overflow-hidden" style={{ background: "oklch(0.96 0.004 240)" }}>

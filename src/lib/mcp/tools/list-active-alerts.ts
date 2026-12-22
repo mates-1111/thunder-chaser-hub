@@ -1,5 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
-import { createClient } from "@supabase/supabase-js";
+import { supabaseAnon } from "../supabase";
 import { z } from "zod";
 
 export default defineTool({
@@ -15,13 +15,11 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ type }) => {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key) {
-      return { content: [{ type: "text", text: "Supabase env not configured" }], isError: true };
-    }
-    const supabase = createClient(url, key, { auth: { persistSession: false } });
-    let query = supabase.from("alerts").select("*").order("created_at", { ascending: false });
+    const supabase = supabaseAnon();
+    let query = supabase.from("alerts")
+      .select("id,type,level,name,description,city,lat,lng,radius_km,starts_at,expires_at,created_at")
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
     if (type && type !== "all") query = query.eq("type", type);
     const { data, error } = await query;
     if (error) {
@@ -33,7 +31,7 @@ export default defineTool({
     );
     return {
       content: [{ type: "text", text: JSON.stringify(active) }],
-      structuredContent: { alerts: active, count: active.length },
+      structuredContent: { alerts: active.map((alert) => ({ ...alert })), count: active.length, limit: 100 },
     };
   },
 });
