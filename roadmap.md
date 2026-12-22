@@ -1,5 +1,5 @@
 # Current tasks
 
-- [x] Complete existing public MCP setup and browser-agent tools.
-- [x] Verify the manifest, public tools, and browser behavior.
-- [x] Apply the required security package update and verify the final app.
+- [ ] Add a Czech precipitation forecast card with ALADIN, ECMWF and GFS.
+- [ ] Render the 15×10 forecast grid, legend, 48-hour playback and clicked-place detail.
+- [ ] Test grid rules and verify all models and controls in the browser.
